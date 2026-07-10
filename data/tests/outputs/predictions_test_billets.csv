@@ -1,0 +1,13 @@
+﻿id,diagonal,height_left,height_right,margin_low,margin_up,length,prediction_binaire,prediction_libelle,probabilite_faux_billet
+TEST_01,171.65,103.43,103.83,4.36,3.1,113.53,0,vrai_billet,0.0
+TEST_02,171.73,103.99,103.86,5.55,3.33,111.28,1,faux_billet,1.0
+TEST_03,172.03,103.63,104.0,3.7,3.37,113.77,0,vrai_billet,0.0
+TEST_04,172.06,104.28,104.06,5.17,3.46,112.25,1,faux_billet,1.0
+TEST_05,172.53,103.8,103.82,4.64,3.28,113.54,0,vrai_billet,0.0133
+TEST_06,171.8,104.01,104.12,5.51,3.36,111.95,1,faux_billet,1.0
+TEST_07,172.03,104.19,104.01,3.99,3.04,113.15,0,vrai_billet,0.0
+TEST_08,172.19,104.63,104.44,5.27,3.37,110.97,1,faux_billet,1.0
+TEST_09,172.13,103.99,104.22,3.61,2.91,113.39,0,vrai_billet,0.0033
+TEST_10,171.59,104.14,104.38,4.97,3.47,111.22,1,faux_billet,1.0
+TEST_11,171.68,103.84,103.98,3.52,3.01,113.45,0,vrai_billet,0.0
+TEST_12,172.02,104.33,104.33,5.19,3.21,111.99,1,faux_billet,1.0
