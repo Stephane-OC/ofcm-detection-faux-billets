@@ -8049,6 +8049,7 @@ Dans un contexte de détection de contrefaçon, il faut surtout limiter les <str
 <li><a href="#etape8_2" style="color:RGB(130,255,255); text-decoration:none;">8.2 Sauvegarde du modèle final</a></li>
 <li><a href="#etape8_3" style="color:RGB(130,255,255); text-decoration:none;">8.3 Prédiction sur billets_production.csv</a></li>
 <li><a href="#etape8_4" style="color:RGB(130,255,255); text-decoration:none;">8.4 Structure du script d’application</a></li>
+<li><a href="#etape8_5" style="color:RGB(130,255,255); text-decoration:none;">8.5 Test de nouveaux fichiers CSV</a></li>
 </ul>
 </li>
 <li>
@@ -15071,7 +15072,7 @@ color:#fff; box-shadow:0 0 28px rgba(34,211,238,0.22);">
       text-decoration:none;
       line-height:1;
     " title="Retour au sommaire"><svg aria-hidden="true" height="12" style="display:block;" viewbox="0 0 576 512" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1V472c0 22.1-17.9 40-40 40h-16c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1H416h-24c-22.1 0-40-17.9-40-40v-88c0-17.7-14.3-32-32-32h-64c-17.7 0-32 14.3-32 32v88c0 22.1-17.9 40-40 40h-24h-31.9c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2h-16c-22.1 0-40-17.9-40-40V287.6H32c-18 0-32-14-32-32.1c0-9 3.8-17.5 10.4-23.6L266.4 8c7.2-6.8 16.7-8 25.6-8s18.4 1.2 25.6 8l255.8 223.9c6.6 6.1 10.4 14.6 10.4 23.6z" fill="#A5F3FC"></path></svg></a>
-<span style="color:#A5F3FC;">8.5 Test nouveaux fichiers</span>
+<span style="color:#A5F3FC;">8.5 Test de nouveaux fichiers CSV</span>
 </h3>
 </div>
 </div>
@@ -15082,13 +15083,14 @@ color:#fff; box-shadow:0 0 28px rgba(34,211,238,0.22);">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [51]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
 <span class="c1"># Nom du fichier à tester</span>
 <span class="c1"># ########## À MODIFIER POUR TESTER UN FICHIER ##########</span>
 <span class="n">nom_fichier_test</span> <span class="o">=</span> <span class="s2">"billets_production.csv"</span>
@@ -15164,22 +15166,66 @@ color:#fff; box-shadow:0 0 28px rgba(34,211,238,0.22);">
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"✅ Nombre de vrais billets prédits : </span><span class="si">{</span><span class="n">nb_vrais</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"🚨 Nombre de faux billets prédits : </span><span class="si">{</span><span class="n">nb_faux</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># Vérification uniquement si le fichier contient les réponses attendues</span>
+<span class="c1"># Vérification uniquement si le fichier contient une réponse attendue</span>
+<span class="c1"># Formats acceptés :</span>
+<span class="c1"># - expected_label : "vrai_billet" / "faux_billet"</span>
+<span class="c1"># - expected_binaire : 0 / 1</span>
+<span class="c1"># - is_genuine : True / False</span>
+
 <span class="k">if</span> <span class="s2">"expected_label"</span> <span class="ow">in</span> <span class="n">predictions_test</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-    <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"prediction_correcte"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"prediction_libelle"</span><span class="p">]</span> <span class="o">==</span> <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"expected_label"</span><span class="p">]</span>
+    <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"label_attendu"</span><span class="p">]</span> <span class="o">=</span> <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"expected_label"</span><span class="p">]</span>
+
+<span class="k">elif</span> <span class="s2">"expected_binaire"</span> <span class="ow">in</span> <span class="n">predictions_test</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"label_attendu"</span><span class="p">]</span> <span class="o">=</span> <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"expected_binaire"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span>
+        <span class="mi">0</span><span class="p">:</span> <span class="s2">"vrai_billet"</span><span class="p">,</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"faux_billet"</span>
+    <span class="p">})</span>
+
+<span class="k">elif</span> <span class="s2">"is_genuine"</span> <span class="ow">in</span> <span class="n">predictions_test</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="n">is_genuine_clean</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"is_genuine"</span><span class="p">]</span>
+        <span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">map</span><span class="p">({</span>
+            <span class="s2">"true"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+            <span class="s2">"false"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="s2">"1"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+            <span class="s2">"0"</span><span class="p">:</span> <span class="kc">False</span>
+        <span class="p">})</span>
     <span class="p">)</span>
 
-    <span class="n">display</span><span class="p">(</span>
-        <span class="n">predictions_test</span><span class="p">[</span>
-            <span class="p">[</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"expected_label"</span><span class="p">,</span> <span class="s2">"prediction_libelle"</span><span class="p">,</span> <span class="s2">"probabilite_faux_billet"</span><span class="p">,</span> <span class="s2">"prediction_correcte"</span><span class="p">]</span>
-        <span class="p">]</span>
+    <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"label_attendu"</span><span class="p">]</span> <span class="o">=</span> <span class="n">is_genuine_clean</span><span class="o">.</span><span class="n">map</span><span class="p">({</span>
+        <span class="kc">True</span><span class="p">:</span> <span class="s2">"vrai_billet"</span><span class="p">,</span>
+        <span class="kc">False</span><span class="p">:</span> <span class="s2">"faux_billet"</span>
+    <span class="p">})</span>
+
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"label_attendu"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<span class="k">if</span> <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"label_attendu"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+    <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"prediction_correcte"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"prediction_libelle"</span><span class="p">]</span> <span class="o">==</span> <span class="n">predictions_test</span><span class="p">[</span><span class="s2">"label_attendu"</span><span class="p">]</span>
     <span class="p">)</span>
+
+    <span class="n">colonnes_affichage</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">col</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">[</span>
+            <span class="s2">"id"</span><span class="p">,</span>
+            <span class="s2">"label_attendu"</span><span class="p">,</span>
+            <span class="s2">"prediction_libelle"</span><span class="p">,</span>
+            <span class="s2">"probabilite_faux_billet"</span><span class="p">,</span>
+            <span class="s2">"prediction_correcte"</span>
+        <span class="p">]</span>
+        <span class="k">if</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">predictions_test</span><span class="o">.</span><span class="n">columns</span>
+    <span class="p">]</span>
+
+    <span class="n">display</span><span class="p">(</span><span class="n">predictions_test</span><span class="p">[</span><span class="n">colonnes_affichage</span><span class="p">])</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="s2">"Nombre de prédictions correctes :"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">predictions_test</span><span class="p">[</span><span class="s2">"prediction_correcte"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+
 <span class="k">else</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"ℹ️ Aucune colonne expected_label : fichier sans réponses, donc pas de vérification possible."</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"ℹ️ Aucune réponse attendue détectée : fichier sans réponses, donc pas de vérification possible."</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -15360,7 +15406,7 @@ Aperçu de la sortie console du script :
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>✅ Nombre de vrais billets prédits : 2
 🚨 Nombre de faux billets prédits : 3
-ℹ️ Aucune colonne expected_label : fichier sans réponses, donc pas de vérification possible.
+ℹ️ Aucune réponse attendue détectée : fichier sans réponses, donc pas de vérification possible.
 </pre>
 </div>
 </div>
